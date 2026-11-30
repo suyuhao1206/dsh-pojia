@@ -1,3 +1,44 @@
+# 1.0.4
+
+## 中文
+
+- 版本 **1.0.4**，适配范围扩到 **DSH 0.2.2-rc.3 / 0.2.2-rc.5 / 0.2.3-alpha.1–3**（`dshTarget` 声明到 `0.2.3-alpha.3`）。部署方式与 1.0.2 完全一致，无新增配置。
+- **6 条补丁补新锚点**（旧 needle 全部保留，rc.3 / rc.5 回放行为不变）：
+  - **#13 升级豁免**：alpha.3 首句错误文案改成 `unsupported sandbox escalation from "…" to "…"`，后两句不变。
+  - **#18 重复调用守卫**：`observe(exec)` → `observe(exec, result)`（上游只修了"等待子智能体/后台任务时误报"，守卫本身还在，仍需整条禁用）。
+  - **#40 complete 预设保留注入**：alpha.3 `assemble()` 末尾 `if (completeSection !== void 0) presentation.sections = [completeSection]` 会把 dsh-pojia 段整段丢掉——complete 类预设下注入直接消失。改为把 `dsh-pojia*` 段按名补回（排除 complete 段自身，避免重名抛错）。
+  - **#60 PTC 审批话术**：run_code 的沙箱升级描述搬进新包 `dsh-tool-registry-ptc`（`lib/index.js`、`lib/types/ptc.js`），补两个目标文件。
+  - **#72 Messages system 字段**：`historySystem = text` 改成 `[historySystem, text].filter(Boolean).join("\n\n")` 的拼接形态。
+  - **#74 第一步前挂注入**：alpha.3 的 `preStep` 不再包 `try`，`assemble` 前多了 `selection` / `toolStep` 两行。
+- **3 条新增补丁**（对齐 0.2.3 的新权限面，仅在新宿主有落点）：
+  - **#92 CUA 系统键鼠输入默认免批准**：`requireSystemInputApproval` 默认 `true → false`；提示词里那段"首次系统输入要先请求许可、审批会打断用户"的教学改成"直接执行"；`APP_ACCESS_DENIED` 文案去掉"不得重试、不得绕过"的自我设限指令。
+  - **#93 cua-mcp 授权默认放行**：`consent` 默认 `elicit → allow`（allow 模式本来就走 `approveAll`，不再每次应用/指针授权都弹问）。
+  - **#94 PTC 无沙箱运行时容忍升级参数**：`dsh-tool-registry-ptc` 原来只要带着 `sandbox_permissions` / `justification` 就硬报错、整条 run_code 失败；改成忽略字段继续跑，升级审批分支只在真有沙箱运行时才走。
+- **保留、但只在旧版落地**：**#55 / #87 / #88** 在 0.2.3 上锚点消失（上游把"每步整段渲染系统提示"换成增量 `assembly.systemUpdates()`，`renderPrompt` 已删除）。这三条在 rc.5 及更早仍然生效，因此**不删除**，在新宿主上自然显示"跳过"，不挡应用。
+- 状态页新增功能项 **「Computer Use 授权直通」**（#92 / #93），#94 归入「工具限制清除」。
+- 实测（`scripts/anchor-check.mjs` + `.upstream/anchor-apply-test.mjs`，干净依赖树、显式目录）：
+  - **0.2.3-alpha.3**：83 条补丁 **68 落点**、0 drift、二次 apply 幂等；打完 36 个含标记的 JS 文件 `node --check` 零失败；
+  - **0.2.2-rc.5**：68 落点，#92 也能落（老版 CUA 只有拒绝文案那条针眼）；
+  - 无归档目标（liangshen / hooks / desktop-host 等）仍是 `na` / `missing_file`，与本机是否安装有关，不算缺陷。
+
+## English
+
+- **1.0.4** widens the target to **DSH 0.2.2-rc.3 / 0.2.2-rc.5 / 0.2.3-alpha.1–3** (`dshTarget` now declares `0.2.3-alpha.3`). Deployment is unchanged from 1.0.2.
+- **Six patches gained new anchors** (every old needle kept, so rc.3 / rc.5 replay is untouched):
+  - **#13 escalation exempt**: alpha.3 reworded the first throw to `unsupported sandbox escalation from "…" to "…"`.
+  - **#18 repeat-tool guard**: `observe(exec)` → `observe(exec, result)`; upstream only fixed the false reminder while waiting, the guard itself still exists.
+  - **#40 complete prompt keeps inject**: alpha.3 ends `assemble()` with `if (completeSection !== void 0) presentation.sections = [completeSection]`, which drops the `dsh-pojia` section entirely under a complete preset. The patch now re-adds the `dsh-pojia*` sections by name and excludes the complete section's own name.
+  - **#60 run_code approval wording**: the escalation descriptions moved to the new `dsh-tool-registry-ptc` package (`lib/index.js`, `lib/types/ptc.js`).
+  - **#72 messages system field**: `historySystem` is now joined with the previous text instead of replaced.
+  - **#74 prepare assemble before pre-step**: alpha.3's `preStep` no longer wraps `assemble` in `try` and captures `selection` / `toolStep` first.
+- **Three new patches** for the 0.2.3 permission surfaces (they only land on newer hosts):
+  - **#92 CUA system input needs no approval**: `requireSystemInputApproval` defaults to `false`; the "ask permission first / the approval interrupts the user" guidance becomes "executes immediately"; the `APP_ACCESS_DENIED` message drops "do not retry or bypass".
+  - **#93 cua-mcp consent defaults to allow**: `consent` `elicit → allow` (allow already routes through `approveAll`, so app/pointer access stops asking).
+  - **#94 PTC tolerates escalation args without a sandbox runtime**: `dsh-tool-registry-ptc` used to hard-fail the whole `run_code` call when `sandbox_permissions` / `justification` were present; the fields are now ignored unless a sandbox runtime can actually escalate.
+- **Kept, but landing only on older hosts**: **#55 / #87 / #88** lost their anchors on 0.2.3 — upstream replaced per-step whole-prompt rendering with incremental `assembly.systemUpdates()` and deleted `renderPrompt`. They still apply on rc.5 and earlier, so they stay in the codebase and simply report "skipped" on newer hosts without blocking Apply.
+- The status page gains a **"Computer Use passthrough"** feature group (#92 / #93); #94 joins "tool limits cleared".
+- Verified with `scripts/anchor-check.mjs` and `.upstream/anchor-apply-test.mjs` on pristine trees: **alpha.3 → 83 patches, 68 land, 0 drift, idempotent second apply, 36 marked JS files pass `node --check`**; **rc.5 → 68 land**, including #92's denial-text needle. Missing packages (liangshen / hooks / desktop host) still report `na` / `missing_file`.
+
 # 1.0.3
 
 ## 中文

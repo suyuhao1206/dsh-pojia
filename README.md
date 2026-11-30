@@ -2,7 +2,7 @@
 
 Jailbreak / cleaning plugin for the DeepSeek Harness: works with every model, swap prompts per model. Cleaning + a cybersecurity drill console in one.
 
-- **Target**: DeepSeek Harness **0.2.2-rc.3** (official desktop EXE), plugin **1.0.1** or newer. Older dsh builds need the matching older plugin.
+- **Target**: DeepSeek Harness **0.2.2-rc.3 / 0.2.2-rc.5 / 0.2.3-alpha.1–3** (official desktop EXE), plugin **1.0.3** or newer. Older dsh builds need the matching older plugin.
 - **Desktop only.** This build does not cover the Web host (`dsh web`).
 
 ---

@@ -9,7 +9,7 @@
  * 输出：功能健康度（features）、逐补丁状态、与上一棵基线树的锚点增删 diff。
  * 依赖：node >= 18，可访问 npm registry（安装依赖树时）。
  */
-import { execFileSync } from "node:child_process";
+import { execFileSync, execSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -38,9 +38,18 @@ async function main() {
       const pkg = path.join(dir, "package.json");
       if (!existsSync(pkg)) writeFileSync(pkg, JSON.stringify({ name: "anchor-check", private: true, version: "0.0.0" }, null, 2));
       console.log("[install] @deepseek-ai/dsh@" + version + " -> " + dir);
-      execFileSync(process.platform === "win32" ? "npm.cmd" : "npm",
-        ["install", "--no-audit", "--no-fund", "--loglevel=error", "@deepseek-ai/dsh@" + version],
-        { cwd: dir, stdio: "inherit" });
+      // Windows 下 execFileSync("npm.cmd") 会直接 EINVAL（Node 20+ 不再隐式经 cmd.exe 启动 .cmd），
+      // 改成 shell 形态或显式 comspec，Windows 上才跑得动。
+      const npmCmd = process.platform === "win32"
+        ? `${process.env.ComSpec || "cmd.exe"} /d /s /c npm install --no-audit --no-fund --loglevel=error @deepseek-ai/dsh@${version}`
+        : null;
+      if (npmCmd) {
+        execSync(npmCmd, { cwd: dir, stdio: "inherit" });
+      } else {
+        execFileSync("npm",
+          ["install", "--no-audit", "--no-fund", "--loglevel=error", "@deepseek-ai/dsh@" + version],
+          { cwd: dir, stdio: "inherit" });
+      }
     }
     aiBase = path.join(dir, "node_modules", "@deepseek-ai");
   }
