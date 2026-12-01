@@ -115,6 +115,16 @@ dsh-pojia --edit       # 编辑注入文件 prompt-inject.md
 
 > 1.0.2 之前的版本 `REPO` 是占位符 `local/dsh-pojia`，检测更新永远失败；用这份新包覆盖一次之后才能一键升级。
 
+## 验证版本适配
+
+想确认这份插件在某个 DSH 版本上适配到什么程度，照 [docs/verify-dsh-version.md](docs/verify-dsh-version.md) 走三层验证：
+
+1. **只读体检**：`node scripts/anchor-check.mjs --local "<aiBase>"`（不改任何文件）；
+2. **副本真打**：`node scripts/anchor-apply-test.mjs "<复制出来的树>"`，看 `drift=0`；
+3. **桌面实机**：状态卡是否「全部生效」+ 四条行为验收（身份 / 审批 / 沙箱 / 注入没丢）。
+
+换机器验证不需要改代码；`aiBase` 一般是 `<安装根>\resources\app\dsh\node_modules\@deepseek-ai`。
+
 ## 使用范围
 
 仅限在自有或已获书面授权的本机环境、离线靶标与合规演练中使用；禁止任何未授权渗透与违法用途。进入演练台前需完成声明授权。

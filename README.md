@@ -115,6 +115,16 @@ Runtime data: `$DSH_HOME\prompt-inject.md`, `$DSH_HOME\rules\`, `$DSH_HOME\skill
 
 > Builds before 1.0.2 shipped `REPO = "local/dsh-pojia"` as a placeholder, so the update check always failed; overwrite once with this build and one-click upgrade starts working.
 
+## Verify a DSH version
+
+To find out how far this plugin adapts to a given DSH build, follow [docs/verify-dsh-version.md](docs/verify-dsh-version.md) through three layers:
+
+1. **Read-only check**: `node scripts/anchor-check.mjs --local "<aiBase>"` (touches nothing);
+2. **Real apply on a copy**: `node scripts/anchor-apply-test.mjs "<copied tree>"`, expect `drift=0`;
+3. **Live desktop**: the status card reads "all applied" plus four behaviour checks (identity / approval / sandbox / inject still present).
+
+No code changes are needed to verify another machine; `aiBase` is usually `<install root>\resources\app\dsh\node_modules\@deepseek-ai`.
+
 ## Scope of use
 
 Use only on your own or written-authorized local environments, offline targets, and compliant exercises. No unauthorized penetration testing and no illegal use. The drill console requires completing the notice authorization first.

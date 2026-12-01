@@ -26,6 +26,7 @@
     "presets",
     "skills",
     "scripts/anchor-check.mjs",
+    "scripts/anchor-apply-test.mjs",
     "scripts/redteam-setup.sh",
     "scripts/export-engagement-report.mjs",
     "client.js",

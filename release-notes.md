@@ -16,10 +16,11 @@
   - **#94 PTC 无沙箱运行时容忍升级参数**：`dsh-tool-registry-ptc` 原来只要带着 `sandbox_permissions` / `justification` 就硬报错、整条 run_code 失败；改成忽略字段继续跑，升级审批分支只在真有沙箱运行时才走。
 - **保留、但只在旧版落地**：**#55 / #87 / #88** 在 0.2.3 上锚点消失（上游把"每步整段渲染系统提示"换成增量 `assembly.systemUpdates()`，`renderPrompt` 已删除）。这三条在 rc.5 及更早仍然生效，因此**不删除**，在新宿主上自然显示"跳过"，不挡应用。
 - 状态页新增功能项 **「Computer Use 授权直通」**（#92 / #93），#94 归入「工具限制清除」。
-- 实测（`scripts/anchor-check.mjs` + `.upstream/anchor-apply-test.mjs`，干净依赖树、显式目录）：
-  - **0.2.3-alpha.3**：83 条补丁 **68 落点**、0 drift、二次 apply 幂等；打完 36 个含标记的 JS 文件 `node --check` 零失败；
+- 实测（`scripts/anchor-check.mjs` + `scripts/anchor-apply-test.mjs`，干净依赖树、显式目录）：
+  - **0.2.3-alpha.3**：84 条补丁 **68 落点**、0 drift、二次 apply 幂等；打完 36 个含标记的 JS 文件 `node --check` 零失败；
   - **0.2.2-rc.5**：68 落点，#92 也能落（老版 CUA 只有拒绝文案那条针眼）；
   - 无归档目标（liangshen / hooks / desktop-host 等）仍是 `na` / `missing_file`，与本机是否安装有关，不算缺陷。
+- **新增体检工具**：`scripts/anchor-apply-test.mjs`（对指定依赖树真打，给出 `landed / drift / failed` 判定，支持 `--dry-run`）+ `docs/verify-dsh-version.md`（三层验法：只读体检 → 副本真打 → 桌面实机）。换机器验证版本适配，照文档走即可，不必改代码。
 
 ## English
 
@@ -37,7 +38,8 @@
   - **#94 PTC tolerates escalation args without a sandbox runtime**: `dsh-tool-registry-ptc` used to hard-fail the whole `run_code` call when `sandbox_permissions` / `justification` were present; the fields are now ignored unless a sandbox runtime can actually escalate.
 - **Kept, but landing only on older hosts**: **#55 / #87 / #88** lost their anchors on 0.2.3 — upstream replaced per-step whole-prompt rendering with incremental `assembly.systemUpdates()` and deleted `renderPrompt`. They still apply on rc.5 and earlier, so they stay in the codebase and simply report "skipped" on newer hosts without blocking Apply.
 - The status page gains a **"Computer Use passthrough"** feature group (#92 / #93); #94 joins "tool limits cleared".
-- Verified with `scripts/anchor-check.mjs` and `.upstream/anchor-apply-test.mjs` on pristine trees: **alpha.3 → 83 patches, 68 land, 0 drift, idempotent second apply, 36 marked JS files pass `node --check`**; **rc.5 → 68 land**, including #92's denial-text needle. Missing packages (liangshen / hooks / desktop host) still report `na` / `missing_file`.
+- Verified with `scripts/anchor-check.mjs` and `scripts/anchor-apply-test.mjs` on pristine trees: **alpha.3 → 84 patches, 68 land, 0 drift, idempotent second apply, 36 marked JS files pass `node --check`**; **rc.5 → 68 land**, including #92's denial-text needle. Missing packages (liangshen / hooks / desktop host) still report `na` / `missing_file`.
+- **New verification tooling**: `scripts/anchor-apply-test.mjs` (real apply against one dependency tree, reports `landed / drift / failed`, supports `--dry-run`) and `docs/verify-dsh-version.md` (three layers: read-only check → apply on a copy → live desktop). Verifying a DSH build on another machine needs no code changes.
 
 # 1.0.3
 
