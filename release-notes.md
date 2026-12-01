@@ -1,3 +1,25 @@
+# 1.0.5
+
+## 中文
+
+- 版本 **1.0.5**：**回退链路可观测化**（诊断版，不改补丁表，仍是 84 条）。
+- 回退的四步全部写进 `%TEMP%\dsh-pojia-desktop.log`：
+  - `rewind.plan`——切点 `fromSeq`、文本长度、事件数、live 会话是否拿到；
+  - `rewind.clear.cut`——切掉几条、区间 `start..end`；
+  - `rewind.clear.done`——标记 `seq`、前后节点数、`stillThere`（表面是否还留着）、`stillDerived`（模型历史是否还带着）；
+  - 失败时 `rewind.fail` / `rewind.clear.appendFail`——宿主 `append` 拒收的**原文**。
+- 失败不再被吞成一句"没有清掉之前发送的内容"：宿主抛错时先把原始错误写进日志，再向上抛。
+- 排查依据：本机两个历史会话（`session-c4d345ca` 的 3780、`session-e7f3725f` 的 1072/1086）里回退标记都按预期写入，切点区间正确（用户消息 + time-context + 助手回复都在范围内），说明**服务端折叠这一步是执行的**；"看起来没清掉"的差异要靠这次的日志分清是宿主没采纳还是客户端没重绘。
+- 下一版按日志结论走：`stillDerived=true` → 攻宿主采纳；`stillThere=0 且 stillDerived=false` → 攻客户端重绘（补丁打 `dsh-client-ui-conversation` 的 surface 折叠）。
+
+## English
+
+- **1.0.5** makes the rewind path observable (diagnostic release; patch table unchanged at 84).
+- Four steps are logged to `%TEMP%\dsh-pojia-desktop.log`: `rewind.plan` (cut point, text length, event count, whether the live session was resolved), `rewind.clear.cut` (how many nodes, `start..end`), `rewind.clear.done` (marker seq, node counts, `stillThere`, `stillDerived`), and on failure `rewind.fail` / `rewind.clear.appendFail` with the host's original rejection text.
+- Failures are no longer collapsed into "没有清掉之前发送的内容": the original host error is logged before it propagates.
+- Evidence: two historical sessions on this machine (`session-c4d345ca` seq 3780, `session-e7f3725f` seq 1072/1086) carry markers with correct cut ranges, so the **server-side surface fold does run**; the remaining discrepancy needs this log to separate "host ignored the replace" from "client did not re-render".
+- Next step follows the log: `stillDerived=true` → fix host adoption; `stillThere=0 && stillDerived=false` → fix client re-render (patch the surface fold in `dsh-client-ui-conversation`).
+
 # 1.0.4
 
 ## 中文
